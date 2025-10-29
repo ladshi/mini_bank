@@ -78,8 +78,8 @@ def admin_setup():
             with open(ADMIN_DETAILS, "a") as admin_file:
                 admin_file.write(f"{new_admin_id},{admin_name},{admin_password}\n")
                 print(f"Admin created successfully! Admin id is:{new_admin_id}")
-        else:
-            print("admin already exists")    
+        #else:
+            #print("admin already exists")    
     except FileNotFoundError:
         print("file not found")
         exit()
@@ -219,7 +219,7 @@ def admin_menu():
                 display_total_users()
             elif choice == 5 :
                 print("==========Deleting a customer=========")
-
+                delete_customer()
             elif choice == 6:
                 print("Exit!")
                 break
@@ -314,16 +314,16 @@ def deposit():
                         except ValueError:
                             print("Please enter the valid amount.")
                     else:                    
-                        print("TESTING 02")
+                        #print("TESTING 02")
                         break
-                print('TESTING 03')
+                #print('TESTING 03')
                 # update_lines.append(f"{acc_details[0]},{acc_details[1]},{acc_details[2]},{balance}")   
             else:
                 update_lines.append(f"{line}")
             i = i + 1
         acc_file.writelines(update_lines)
 
-    print(update_lines)
+    #print(update_lines)
 
     #     # Add the (updated or unchanged) account details to the list
     #     updated_lines.append(','.join(acc_details))
@@ -472,36 +472,46 @@ def display_total_users():
 
 # -------------------DELETE CUSTOMER -----------------------------------------
 def delete_customer():
-    customer_id = input("Enter your customer id:")
-    password = input("Enter your password :")
+    customer_id = input("Enter the customer id: ")
+    password = input("Enter the password: ")
 
-    with open(CUSTOMER_DETAILS,"r") as customer_file:
-        line = customer_file.readlines()
-        details = line.split(",").strip()
-        if details[0] == customer_id and details[1] == password:
-            confirmation = input("DELETING A CUSTOMER.ARE YOU SURE(yes or no) : ")
-            if confirmation == "yes":
+    with open(CUSTOMER_DETAILS, "r") as customer_file:
+        lines = customer_file.readlines()  # get all lines
+        found = False
 
-                with open(ACCOUNTS,"w") as acc_file:
-                    for line in acc_file:
-                        if not customer_id in line :
-                            acc_file.write(f"{account_num},{customer_name},{password},{initial_balance},{customer_user_id}\n")
+        for line in lines:
+            details = line.strip().split(',')  # now 'line' is a string
+            if details[0] == customer_id and details[1] == password:
+                found = True
+                confirmation = input("DELETING A CUSTOMER. ARE YOU SURE (yes or no): ")
+                if confirmation.lower() == "yes":
+                    # filter out the customer's data
+                    with open(ACCOUNTS, "r") as acc_file:
+                        acc_lines = acc_file.readlines()
+                    with open(ACCOUNTS, "w") as acc_file:
+                        for acc_line in acc_lines:
+                            if customer_id not in acc_line:
+                                acc_file.write(acc_line)
 
-                with open(CUSTOMER_DETAILS,"w") as customer_file:
-                    for line in  customer_file:
-                        if not customer_id in line :
-                            customer_file.write(f"{customer_user_id},{password},{customer_name},{NIC_No},{address},{phone_num}\n")
+                    with open(CUSTOMER_DETAILS, "w") as cust_file:
+                        for cust_line in lines:
+                            if customer_id not in cust_line:
+                                cust_file.write(cust_line)
 
-                with open(TRANSACTION_HISTORY,"w") as transaction_history:
-                    for line in transaction_history:
-                        if not customer_id in line :
-                            transaction_history.write(f"{customer_user_id},{password},{customer_name},{NIC_No},{address},{phone_num}\n")
+                    with open(TRANSACTION_HISTORY, "r") as tr_file:
+                        tr_lines = tr_file.readlines()
+                    with open(TRANSACTION_HISTORY, "w") as tr_file:
+                        for tr_line in tr_lines:
+                            if customer_id not in tr_line:
+                                tr_file.write(tr_line)
 
-            # else :
-                    # break
-        else:
-            print("Incorrect customer id or password")            
-           
+                    print("Customer deleted successfully.")
+                break
+
+        if not found:
+            print("Incorrect customer id or password")
+
+            
 admin_setup()
 
 
